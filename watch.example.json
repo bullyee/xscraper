@@ -1,0 +1,6 @@
+{
+  "users": ["XDevelopers"],
+  "interval_minutes": 10,
+  "discord_webhook": "https://discord.com/api/webhooks/你的ID/你的TOKEN",
+  "link_domain": "fixupx.com"
+}

@@ -1,4 +1,8 @@
-"""用平常瀏覽器裡的 X cookie 做出 x_state.json（Playwright 開的瀏覽器登不進 X 時用這個）。
+"""用平常瀏覽器裡的 X cookie 做出 x_state.json（scrape.py / watch.py 用的登入狀態）。
+
+被程式控制的瀏覽器（不管是 Playwright 內建的 Chromium 還是系統的 Chrome）在 X 登入頁會被當成
+自動化而擋下，所以不在程式裡登入，改成直接拿平常瀏覽器已登入的 cookie。
+x_state.json 是 Playwright 的 storage_state 格式。這支程式不需要 Playwright，Windows、Linux 都能跑。
 
 1. 用平常的瀏覽器打開 x.com（要已登入）
 2. F12 → Application（應用程式）→ Cookies → https://x.com

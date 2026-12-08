@@ -4,3 +4,4 @@ debug.png
 .venv/
 seen/
 __pycache__/
+watch.json

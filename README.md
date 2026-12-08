@@ -37,6 +37,31 @@ Playwright 開的瀏覽器登不進 X，所以改用平常瀏覽器裡的 cookie
 ./run.sh user XDevelopers --new                           # 只印上次之後的新貼文網址
 ```
 
-- `--new`：只看第一頁，紀錄存在 `seen/`；第一次執行只建立基準，之後只把新貼文網址印到 stdout（其他訊息在 stderr）。
+- `--new`：只看第一頁，紀錄存在 `seen/`；第一次執行只建立基準，之後只把新貼文網址印到 stdout（其他訊息在 stderr）。新貼文用 ID 判斷（比上次看過最新的那則還新），舊貼文被設成置頂不會被當成新的。
 - CSV 欄位：`id, created_at, author, text, likes, retweets, replies, quotes, bookmarks, views, is_retweet, is_reply, url`
 - 執行時會印出 X 回傳的額度（`x-rate-limit-remaining`）。實測每個帳號：時間軸 250 次 / 15 分鐘、搜尋 50 次 / 15 分鐘；`--new` 不吃這個額度。
+
+## 監看新貼文，推到 Discord
+
+每 N 分鐘把清單裡的帳號看一遍，新貼文的網址換成 `fixupx.com`（Discord 裡預覽比較完整）送到 Discord webhook。
+
+```bash
+cp watch.example.json watch.json   # 填帳號清單、間隔、webhook
+./watch.sh --once --dry-run        # 先試一輪，不送 Discord
+./watch.sh                         # 一直跑（建議放在 tmux 或 systemd 裡）
+```
+
+`watch.json`：
+
+| 欄位 | 說明 |
+|---|---|
+| `users` | 要監看的帳號（不含 @） |
+| `interval_minutes` | 幾分鐘檢查一次（建議至少 5–10） |
+| `discord_webhook` | Discord webhook 網址；環境變數 `DISCORD_WEBHOOK_URL` 會蓋過它 |
+| `link_domain` | 網址要換成的網域，預設 `fixupx.com` |
+
+- 每一輪重新讀 `watch.json`，改帳號清單不用重啟。
+- 帳號第一次被檢查時只記基準，不會把舊貼文全部貼出來。
+- 送進 Discord 成功才記為看過；送失敗的下一輪再送。
+- 整輪都抓不到資料（被擋、X 改版），或登入失效時，在 Discord 發一次警告，恢復時再發一次。X 的個人頁沒登入也看得到（但每個帳號只有最新 5 則、私人帳號看不到），所以登入失效時會繼續用未登入模式監看。
+- `watch.json` 裡有 webhook（拿到就能往你的頻道發訊息），已在 `.gitignore` 排除。

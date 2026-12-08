@@ -1,0 +1,6 @@
+x_state.json
+*.csv
+debug.png
+.venv/
+seen/
+__pycache__/

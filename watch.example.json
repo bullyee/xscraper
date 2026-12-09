@@ -3,5 +3,5 @@
   "interval_minutes": 10,
   "discord_webhook": "https://discord.com/api/webhooks/你的ID/你的TOKEN",
   "link_domain": "fixupx.com",
-  "message": "📢 來自 **@{author}** 的新貼文！ 🔗 [連結]({url})"
+  "message": "**📢 來自 @{author} 的新貼文！ 🔗 [連結]({url})**"
 }

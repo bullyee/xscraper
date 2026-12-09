@@ -59,6 +59,7 @@ cp watch.example.json watch.json   # 填帳號清單、間隔、webhook
 | `interval_minutes` | 幾分鐘檢查一次（建議至少 5–10） |
 | `discord_webhook` | Discord webhook 網址；環境變數 `DISCORD_WEBHOOK_URL` 會蓋過它 |
 | `link_domain` | 網址要換成的網域，預設 `fixupx.com` |
+| `message` | 訊息範本，`{author}` 換成帳號、`{url}` 換成連結。預設 `來自 @{author} 的新貼文！ [連結]({url})`：Discord 會把 `[連結](網址)` 顯示成可點的「連結」，網址藏起來 |
 
 - 每一輪重新讀 `watch.json`，改帳號清單不用重啟。
 - 帳號第一次被檢查時只記基準，不會把舊貼文全部貼出來。

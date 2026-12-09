@@ -1,6 +1,8 @@
 """每 N 分鐘檢查清單裡的帳號有沒有新貼文，把網址換成 fixupx 之後丟到 Discord webhook。
 
 設定檔 watch.json（照 watch.example.json 複製一份來改），每一輪都會重新讀，改帳號清單不用重啟。
+訊息文字用 message 範本，{author} 換成帳號、{url} 換成連結；預設「來自 @帳號 的新貼文！ [連結](網址)」，
+Discord 會把 [連結](網址) 顯示成可點的「連結」兩個字，網址本身藏起來。
 環境變數 DISCORD_WEBHOOK_URL 有設的話，會蓋過設定檔裡的 discord_webhook。
 
 用法（Linux）：
@@ -29,6 +31,9 @@ from playwright.async_api import async_playwright
 from scrape import HERE, NotLoggedIn, find_new, load_seen, open_browser, save_seen, save_state, scrape
 
 
+DEFAULT_MESSAGE = "來自 @{author} 的新貼文！ [連結]({url})"
+
+
 def log(msg):
     print(f"{datetime.now():%m-%d %H:%M:%S} {msg}", flush=True)
 
@@ -39,6 +44,7 @@ def load_config(path):
     cfg["discord_webhook"] = os.environ.get("DISCORD_WEBHOOK_URL") or cfg.get("discord_webhook", "")
     cfg["interval_minutes"] = float(cfg.get("interval_minutes", 10))
     cfg["link_domain"] = cfg.get("link_domain", "fixupx.com")
+    cfg["message"] = cfg.get("message") or DEFAULT_MESSAGE
     return cfg
 
 
@@ -46,12 +52,19 @@ def to_link(row, domain):
     return f"https://{domain}/{row['author'] or 'i'}/status/{row['id']}"
 
 
+def to_message(row, cfg):
+    """套用 message 範本：{author} 換成帳號（底線跳脫，免得被 Discord 當成斜體），{url} 換成連結。"""
+    author = (row["author"] or "?").replace("_", "\\_")
+    return cfg["message"].replace("{author}", author).replace("{url}", to_link(row, cfg["link_domain"]))
+
+
 def discord_send(webhook, content, dry_run=False):
     """送一則訊息到 Discord webhook，成功回 True。遇到 429 會照 retry_after 等一下再送。"""
     if dry_run:
         log(f"[dry-run] → Discord：{content}")
         return True
-    body = json.dumps({"content": content}).encode()
+    # allowed_mentions 空的：訊息裡就算出現 @everyone 之類也不會真的通知人
+    body = json.dumps({"content": content, "allowed_mentions": {"parse": []}}).encode()
     for _ in range(5):
         req = urllib.request.Request(webhook, data=body, method="POST", headers={
             "Content-Type": "application/json", "User-Agent": "xscraper-watch/1.0"})
@@ -105,7 +118,7 @@ async def check_once(cfg, args):
                 new = find_new(rows, seen)
                 sent = 0
                 for r in new:
-                    if not discord_send(cfg["discord_webhook"], to_link(r, cfg["link_domain"]), args.dry_run):
+                    if not discord_send(cfg["discord_webhook"], to_message(r, cfg), args.dry_run):
                         break  # 送失敗：這則和之後的下一輪再送
                     seen.add(r["id"])
                     sent += 1

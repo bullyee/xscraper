@@ -1,0 +1,21 @@
+# systemd 使用者服務：開機自動跑 watch.sh，掛了 60 秒後自動重開。
+# 假設程式放在 ~/x-scraper；放別的地方要改下面三個路徑。
+#
+# 安裝：
+#   mkdir -p ~/.config/systemd/user && cp xscraper.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now xscraper
+#   sudo loginctl enable-linger $USER    # 沒登入時（例如剛開機）也跑；已經是 Linger=yes 就不用
+[Unit]
+Description=xscraper watcher (X new posts to Discord)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/x-scraper
+ExecStart=%h/x-scraper/watch.sh
+Restart=on-failure
+RestartSec=60
+StandardOutput=append:%h/x-scraper/watch.log
+StandardError=inherit
+
+[Install]
+WantedBy=default.target

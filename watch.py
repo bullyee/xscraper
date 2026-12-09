@@ -1,7 +1,7 @@
 """每 N 分鐘檢查清單裡的帳號有沒有新貼文，把網址換成 fixupx 之後丟到 Discord webhook。
 
 設定檔 watch.json（照 watch.example.json 複製一份來改），每一輪都會重新讀，改帳號清單不用重啟。
-訊息文字用 message 範本，{author} 換成帳號、{url} 換成連結；預設「來自 @帳號 的新貼文！ [連結](網址)」，
+訊息文字用 message 範本，{author} 換成帳號、{url} 換成連結；預設「📢 來自 **@帳號** 的新貼文！ 🔗 [連結](網址)」，
 Discord 會把 [連結](網址) 顯示成可點的「連結」兩個字，網址本身藏起來。
 環境變數 DISCORD_WEBHOOK_URL 有設的話，會蓋過設定檔裡的 discord_webhook。
 
@@ -31,7 +31,7 @@ from playwright.async_api import async_playwright
 from scrape import HERE, NotLoggedIn, find_new, load_seen, open_browser, save_seen, save_state, scrape
 
 
-DEFAULT_MESSAGE = "來自 @{author} 的新貼文！ [連結]({url})"
+DEFAULT_MESSAGE = "📢 來自 **@{author}** 的新貼文！ 🔗 [連結]({url})"
 
 
 def log(msg):
